@@ -1,37 +1,19 @@
 {
   "name": "rdb-es-sync",
-  "license": "UNLICENSED",
-  "private": true,
   "version": "1.0.0",
-  "description": "RDB to Elasticsearch sync",
-  "main": "dist/main.js",
-  "scripts": {
-    "build": "tsc",
-    "start": "tsx src/main.ts",
-    "dev": "tsx src/main.ts",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:ui": "vitest --ui",
-    "lint": "eslint src/**/*.ts",
-    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"scripts/**/*.ts\"",
-    "init-db": "tsx scripts/init-db.ts"
+  "private": true,
+  "description": "PostgreSQL と Elasticsearch を同期するドキュメント管理アプリ（モノレポ）",
+  "homepage": "https://github.com/yukinouz/rdb-es-sync#readme",
+  "bugs": {
+    "url": "https://github.com/yukinouz/rdb-es-sync/issues"
   },
-  "devDependencies": {
-    "@hono/node-server": "^1.19.7",
-    "@types/node": "^20.0.0",
-    "@typescript-eslint/eslint-plugin": "^6.0.0",
-    "@typescript-eslint/parser": "^6.0.0",
-    "@vitest/ui": "^4.0.16",
-    "eslint": "^8.0.0",
-    "prettier": "3.7.4",
-    "tsx": "^4.21.0",
-    "typescript": "^5.0.0",
-    "vitest": "^4.0.16"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yukinouz/rdb-es-sync.git"
   },
-  "dependencies": {
-    "@elastic/elasticsearch": "^9.2.0",
-    "@types/pg": "^8.16.0",
-    "hono": "^4.11.1",
-    "pg": "^8.16.3"
-  }
+  "license": "UNLICENSED",
+  "author": "yukinouz",
+  "workspaces": [
+    "apps/*"
+  ]
 }

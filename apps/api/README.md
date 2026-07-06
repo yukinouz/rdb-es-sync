@@ -1,7 +1,8 @@
-# rdb-es-sync
+# @rdb-es-sync/api
 
-RDB と検索インデックスの二重書き込みにおける整合性の扱いを学ぶために個人開発したプロジェクトです。
-PostgreSQL を正（source of truth）とし、ドキュメントを Elasticsearch に同期する REST API です。
+[rdb-es-sync](../../README.md) モノレポの REST API パッケージです。
+
+RDB と検索インデックスの二重書き込みにおける整合性の扱いを学ぶために個人開発したプロジェクトの核となる部分です。PostgreSQL を正（source of truth）とし、ドキュメントを Elasticsearch に同期します。
 
 ## 技術スタック
 
@@ -97,20 +98,17 @@ tests/                    # 統合テスト・異常系テスト
 
 - Node.js 20 以上
 - Docker / Docker Compose
+- [リポジトリルート](../../README.md) で `npm install` と `docker compose up -d` を済ませていること
 
 ### 起動手順
 
+`apps/api` ディレクトリで実行します。
+
 ```bash
-# 1. 依存関係のインストール
-npm install
-
-# 2. PostgreSQL と Elasticsearch を起動
-docker compose up -d
-
-# 3. マイグレーションとサンプルデータ投入
+# 1. マイグレーションとサンプルデータ投入
 npm run init-db
 
-# 4. API サーバーを起動
+# 2. API サーバーを起動
 npm run start
 ```
 
