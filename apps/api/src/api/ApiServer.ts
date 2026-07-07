@@ -9,8 +9,7 @@ const UPSERT_ERROR = 'ドキュメントの作成に失敗しました';
 const SEARCH_QUERY_REQUIRED_MESSAGE = 'qは必須です';
 
 type ParsedBodyResult =
-  | { ok: true; input: DocumentUpsertInput }
-  | { ok: false; response: Response };
+  { ok: true; input: DocumentUpsertInput } | { ok: false; response: Response };
 
 /**
  * リクエストボディから DocumentUpsertInput 型に変換・バリデーションする
