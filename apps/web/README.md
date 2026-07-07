@@ -1,73 +1,71 @@
-# React + TypeScript + Vite
+# @rdb-es-sync/web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+`rdb-es-sync` モノレポのフロントエンド（検索画面）です。  
+`apps/api` の `GET /documents/search?q=` を呼び出し、検索結果を一覧表示します。
 
-Currently, two official plugins are available:
+## 実装済み機能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- キーワード入力フォーム
+- 検索実行（`URLSearchParams` でクエリを組み立て）
+- 検索中 / エラー / 0件 のステータス表示
+- 検索結果一覧表示（`title`, `authors`, `publishedDate`, `snippet`）
 
-## React Compiler
+詳細画面（`/documents/:id`）は未実装です。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ディレクトリ構成
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```txt
+src/
+  api/
+    searchDocuments.ts
+  hooks/
+    useDocumentSearch.ts
+  components/
+    searchForm/
+    searchStatus/
+    searchResultsList/
+    searchResultCard/
+  types/
+    document.ts
+  App.tsx
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 前提条件
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
+- Node.js 20 以上
+- `apps/api` が起動していること
+- ルートで `docker compose up -d` 済みであること
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+## 起動手順
+
+```bash
+# 1. 依存関係をインストール（リポジトリルート）
+npm install
+
+# 2. API を起動（別ターミナル）
+cd apps/api
+npm run start
+
+# 3. Web を起動
+cd apps/web
+npm run dev
 ```
+
+`http://localhost:5173` で起動します。
+
+## 環境変数
+
+`apps/web/.env.local` に API の URL を設定します。
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+`apps/api` 側の CORS 許可オリジン（`CORS_ORIGIN`）と揃えてください。
+
+## 開発コマンド
+
+- `npm run dev` - 開発サーバー起動
+- `npm run lint` - ESLint 実行
+- `npm run build` - TypeScript ビルド + Vite build
+- `npm run preview` - ビルド結果のプレビュー
