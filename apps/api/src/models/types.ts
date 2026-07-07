@@ -21,3 +21,23 @@ export interface DocumentUpsertInput {
   authors?: string[];
   publishedDate?: string;
 }
+
+/**
+ * 検索結果一覧に表示するドキュメント要約
+ */
+export interface DocumentSearchResult {
+  id: string;
+  title: string;
+  authors: string[];
+  publishedDate: string;
+  snippet: string;
+}
+
+/**
+ * GET /documents/search のレスポンス
+ */
+export interface DocumentSearchResponse {
+  query: string;
+  total: number;
+  results: DocumentSearchResult[];
+}

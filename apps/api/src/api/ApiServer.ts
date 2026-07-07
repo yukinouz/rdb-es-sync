@@ -6,6 +6,7 @@ import { DocumentIndexer } from '../ports/DocumentIndexer';
 const VALIDATION_ERROR = '検証失敗';
 const REQUIRED_FIELDS_MESSAGE = 'titleとcontentは必須です';
 const UPSERT_ERROR = 'ドキュメントの作成に失敗しました';
+const SEARCH_QUERY_REQUIRED_MESSAGE = 'qは必須です';
 
 type ParsedBodyResult =
   | { ok: true; input: DocumentUpsertInput }
@@ -62,6 +63,9 @@ const upsertErrorResponse = (c: Context, error: unknown) =>
     500
   );
 
+const searchValidationErrorResponse = (c: Context) =>
+  c.json({ error: VALIDATION_ERROR, message: SEARCH_QUERY_REQUIRED_MESSAGE }, 400);
+
 /**
  * リクエスト body を読み込み、バリデーション結果を返す
  */
@@ -117,6 +121,27 @@ export class ApiServer {
             status: 'error',
             message: error instanceof Error ? error.message : '不明なエラー',
             timestamp: new Date().toISOString(),
+          },
+          500
+        );
+      }
+    });
+
+    this.app.get('/documents/search', async (c) => {
+      try {
+        const query = c.req.query('q')?.trim();
+
+        if (!query) {
+          return searchValidationErrorResponse(c);
+        }
+
+        const results = await this.documentService.searchDocuments(query);
+        return c.json(results);
+      } catch (error) {
+        return c.json(
+          {
+            error: 'ドキュメントの検索に失敗しました',
+            message: error instanceof Error ? error.message : '不明なエラー',
           },
           500
         );

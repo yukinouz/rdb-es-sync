@@ -32,25 +32,25 @@ flowchart LR
   ElasticsearchDocumentIndexer --> Elasticsearch[(Elasticsearch)]
 ```
 
-| レイヤー | 役割 |
-|---------|------|
-| **ApiServer** | REST エンドポイントとリクエストバリデーション |
-| **DocumentService** | ビジネスロジックと RDB / ES 間の同期制御 |
-| **ports/** | 永続化・インデックス操作の契約（interface） |
-| **adapters/** | PostgreSQL / Elasticsearch 向けの具体実装 |
+| レイヤー            | 役割                                          |
+| ------------------- | --------------------------------------------- |
+| **ApiServer**       | REST エンドポイントとリクエストバリデーション |
+| **DocumentService** | ビジネスロジックと RDB / ES 間の同期制御      |
+| **ports/**          | 永続化・インデックス操作の契約（interface）   |
+| **adapters/**       | PostgreSQL / Elasticsearch 向けの具体実装     |
 
 ### Port（契約）
 
-| Port | 説明 |
-|------|------|
-| `DocumentRepository` | RDB への CRUD |
-| `DocumentIndexer` | 検索インデックスへの index / delete |
+| Port                 | 説明                                |
+| -------------------- | ----------------------------------- |
+| `DocumentRepository` | RDB への CRUD                       |
+| `DocumentIndexer`    | 検索インデックスへの index / delete |
 
 ### Adapter（実装）
 
-| Adapter | 説明 |
-|---------|------|
-| `PostgresDocumentRepository` | `pg` による PostgreSQL 実装 |
+| Adapter                        | 説明                                    |
+| ------------------------------ | --------------------------------------- |
+| `PostgresDocumentRepository`   | `pg` による PostgreSQL 実装             |
 | `ElasticsearchDocumentIndexer` | `@elastic/elasticsearch` による ES 実装 |
 
 `DocumentService` は Port のみに依存するため、テストでは `DocumentIndexer` をモックに差し替えて異常系を検証できます。
@@ -138,15 +138,19 @@ npm run start
 
 ### エンドポイント一覧
 
-| メソッド | パス             | 説明                         |
-| -------- | ---------------- | ---------------------------- |
-| `GET`    | `/health`        | DB・ES の接続状態            |
-| `GET`    | `/documents/:id` | ドキュメント取得（RDB から） |
-| `PUT`    | `/documents/:id` | ドキュメントの作成・更新     |
+| メソッド | パス                   | 説明                              |
+| -------- | ---------------------- | --------------------------------- |
+| `GET`    | `/documents/search?q=` | ドキュメント検索（Elasticsearch） |
+| `GET`    | `/health`              | DB・ES の接続状態                 |
+| `GET`    | `/documents/:id`       | ドキュメント取得（RDB から）      |
+| `PUT`    | `/documents/:id`       | ドキュメントの作成・更新          |
 
 ### 使用例
 
 ```bash
+# ドキュメントを検索
+curl "http://localhost:3000/documents/search?q=猫"
+
 # ヘルスチェック
 curl http://localhost:3000/health
 
@@ -154,9 +158,9 @@ curl http://localhost:3000/health
 curl http://localhost:3000/documents/intro-doc-001
 
 # ドキュメントを作成
-curl -X PUT http://localhost:3000/documents/intro-doc-002 \
+curl -X PUT http://localhost:3000/documents/789 \
   -H "Content-Type: application/json" \
-  -d '{"title":"My Document","content":"Hello World","authors":["demo-author"],"publishedDate":"2025-01-01"}'
+  -d '{"title":"吾輩は猫である","content":"吾輩わがはいは猫である。名前はまだ無い。どこで生れたかとんと見当けんとうがつかぬ。","authors":["夏目漱石"],"publishedDate":"1987-09-29"}'
 ```
 
 ## テスト
