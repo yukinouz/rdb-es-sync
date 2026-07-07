@@ -91,8 +91,8 @@ export class ElasticsearchDocumentIndexer implements DocumentIndexer {
         typeof error === 'object' &&
         'meta' in error &&
         (isIndexNotFoundError(error) ||
-          (error as { meta?: { body?: { error?: { type?: string } } } }).meta?.body?.error
-            ?.type === 'not_found_exception')
+          (error as { meta?: { body?: { error?: { type?: string } } } }).meta?.body?.error?.type ===
+            'not_found_exception')
       ) {
         return;
       }
