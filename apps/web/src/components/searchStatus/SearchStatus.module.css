@@ -1,7 +1,11 @@
+.message {
+  margin-top: 12px;
+}
+
 .error {
   color: var(--color-danger);
 }
 
-.message {
+.muted {
   color: var(--color-muted);
 }

@@ -30,7 +30,7 @@ export const App = () => {
               onSearchSubmit={handleSearchSubmit}
             />
           </section>
-          <section aria-live="polite" className={styles.results}>
+          <section aria-live="polite">
             <SearchStatus
               isLoading={isLoading}
               hasSearched={hasSearched}

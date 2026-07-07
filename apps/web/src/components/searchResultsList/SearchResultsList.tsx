@@ -24,7 +24,7 @@ export const SearchResultsList = ({
   }
 
   return (
-    <>
+    <section className={styles.results}>
       <p className={styles.summary}>
         「{searchedKeyword}」の検索結果: {searchResults.length} 件
       </p>
@@ -33,6 +33,6 @@ export const SearchResultsList = ({
           <SearchResultCard key={result.id} result={result} />
         ))}
       </ul>
-    </>
+    </section>
   );
 };
