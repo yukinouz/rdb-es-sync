@@ -1,5 +1,5 @@
 import { DocumentSyncError } from '../errors/DocumentSyncError';
-import { Document, DocumentUpsertInput } from '../models/types';
+import { Document, DocumentSearchResponse, DocumentUpsertInput } from '../models/types';
 import { DocumentRepository } from '../ports/DocumentRepository';
 import { DocumentIndexer } from '../ports/DocumentIndexer';
 
@@ -21,6 +21,22 @@ export class DocumentService {
    */
   async getDocument(id: string): Promise<Document | null> {
     return this.documentRepository.findById(id);
+  }
+
+  /**
+   * 指定したキーワードでドキュメントを検索する。
+   *
+   * @param query 検索キーワード
+   * @returns 検索結果一覧
+   */
+  async searchDocuments(query: string): Promise<DocumentSearchResponse> {
+    const results = await this.documentIndexer.searchDocuments(query);
+
+    return {
+      query,
+      total: results.length,
+      results,
+    };
   }
 
   /**

@@ -6,6 +6,7 @@ export const createMockDocumentIndexer = (
 ): DocumentIndexer => ({
   ping: vi.fn().mockResolvedValue(true),
   indexDocument: vi.fn().mockResolvedValue(undefined),
+  searchDocuments: vi.fn().mockResolvedValue([]),
   deleteDocument: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });

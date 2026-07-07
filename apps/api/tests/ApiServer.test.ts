@@ -48,6 +48,59 @@ describe('ApiServer', () => {
     });
   });
 
+  describe('GET /documents/search', () => {
+    it('キーワードに一致するドキュメントを返す', async () => {
+      const createRes = await server.request('/documents/789', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: '吾輩は猫である',
+          content: '吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。',
+          authors: ['夏目漱石'],
+          publishedDate: '1987-09-29',
+        }),
+      });
+
+      expect(createRes.status).toBe(200);
+
+      const res = await server.request('/documents/search?q=猫');
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.query).toBe('猫');
+      expect(json.total).toBe(1);
+      expect(json.results).toHaveLength(1);
+      expect(json.results[0]).toMatchObject({
+        id: '789',
+        title: '吾輩は猫である',
+        authors: ['夏目漱石'],
+        publishedDate: '1987-09-29',
+      });
+      expect(json.results[0].snippet).toContain('吾輩は猫である');
+    });
+
+    it('クエリが空の場合は400を返す', async () => {
+      const res = await server.request('/documents/search?q=');
+      const json = await res.json();
+
+      expect(res.status).toBe(400);
+      expect(json.error).toBe('検証失敗');
+      expect(json.message).toBe('qは必須です');
+    });
+
+    it('一致するドキュメントがない場合は空配列を返す', async () => {
+      const res = await server.request('/documents/search?q=存在しないキーワード');
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.query).toBe('存在しないキーワード');
+      expect(json.total).toBe(0);
+      expect(json.results).toEqual([]);
+    });
+  });
+
   describe('PUT /documents/:id', () => {
     it('有効なデータでドキュメントを作成する', async () => {
       const res = await server.request('/documents/doc-1', {
