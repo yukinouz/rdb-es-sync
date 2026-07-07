@@ -1,0 +1,9 @@
+.summary {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+}

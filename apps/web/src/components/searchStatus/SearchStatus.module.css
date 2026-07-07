@@ -1,0 +1,7 @@
+.error {
+  color: var(--color-danger);
+}
+
+.message {
+  color: var(--color-muted);
+}
