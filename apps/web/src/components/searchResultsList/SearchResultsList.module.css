@@ -1,0 +1,13 @@
+.results {
+  padding-top: 40px;
+}
+
+.summary {
+  font-weight: 700;
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}

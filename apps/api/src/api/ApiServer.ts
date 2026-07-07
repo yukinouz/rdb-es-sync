@@ -1,4 +1,5 @@
 import { Context, Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { DocumentUpsertInput } from '../models/types';
 import { DocumentService } from '../services/DocumentService';
 import { DocumentIndexer } from '../ports/DocumentIndexer';
@@ -7,6 +8,7 @@ const VALIDATION_ERROR = '検証失敗';
 const REQUIRED_FIELDS_MESSAGE = 'titleとcontentは必須です';
 const UPSERT_ERROR = 'ドキュメントの作成に失敗しました';
 const SEARCH_QUERY_REQUIRED_MESSAGE = 'qは必須です';
+const ALLOWED_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
 
 type ParsedBodyResult =
   { ok: true; input: DocumentUpsertInput } | { ok: false; response: Response };
@@ -92,6 +94,14 @@ export class ApiServer {
     private readonly documentIndexer: DocumentIndexer
   ) {
     this.app = new Hono();
+    this.app.use(
+      '/*',
+      cors({
+        origin: ALLOWED_ORIGIN,
+        allowMethods: ['GET', 'PUT', 'OPTIONS'],
+        allowHeaders: ['Content-Type'],
+      })
+    );
     this.setupRoutes();
   }
 
