@@ -3,7 +3,6 @@ import { DocumentSearchResult } from '../../models/types';
 import { DocumentIndexer } from '../../ports/DocumentIndexer';
 
 const SEARCH_SNIPPET_LENGTH = 80;
-const SEARCH_HIGHLIGHT_TAGS_PATTERN = /<[^>]*>/g;
 
 interface IndexedDocumentSource {
   title?: string;
@@ -12,14 +11,23 @@ interface IndexedDocumentSource {
   publishedDate?: string;
 }
 
+/**
+ * 検索結果の抜粋を作成する。
+ * ESが失敗した場合のフォールバックとして、コンテンツの先頭から SEARCH_SNIPPET_LENGTH 分sliceして返す。
+ * @param content コンテンツ
+ * @returns 抜粋
+ */
 const createSnippet = (content: string): string =>
   content.length <= SEARCH_SNIPPET_LENGTH
     ? content
     : `${content.slice(0, SEARCH_SNIPPET_LENGTH)}...`;
 
-const stripHighlightTags = (snippet: string): string =>
-  snippet.replace(SEARCH_HIGHLIGHT_TAGS_PATTERN, '');
-
+/**
+ * Elasticsearch の例外が対象インデックスが存在するかどうかを判定する。
+ *
+ * @param error 捕捉した例外
+ * @returns 対象インデックスが存在しないエラーなら true
+ */
 const isIndexNotFoundError = (error: unknown): boolean => {
   if (!error || typeof error !== 'object' || !('meta' in error)) {
     return false;
@@ -65,8 +73,8 @@ export class ElasticsearchDocumentIndexer implements DocumentIndexer {
         highlight: {
           fields: {
             content: {
-              number_of_fragments: 1,
-              fragment_size: SEARCH_SNIPPET_LENGTH,
+              number_of_fragments: 1, // 抜粋の個数
+              fragment_size: SEARCH_SNIPPET_LENGTH, // 抜粋の長さ
             },
           },
         },
@@ -74,10 +82,8 @@ export class ElasticsearchDocumentIndexer implements DocumentIndexer {
 
       return response.hits.hits.map((hit) => {
         const source = hit._source ?? {};
-        const highlightSnippet = hit.highlight?.content?.[0];
-        const snippet = highlightSnippet
-          ? stripHighlightTags(highlightSnippet)
-          : createSnippet(source.content ?? '');
+        const highlightSnippet = hit.highlight?.content?.[0]; // 抜粋の内容（デフォルトで<em>タグを付けて返す）
+        const snippet = highlightSnippet ? highlightSnippet : createSnippet(source.content ?? '');
 
         return {
           id: hit._id ?? '',

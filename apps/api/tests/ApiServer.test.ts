@@ -78,7 +78,7 @@ describe('ApiServer', () => {
         authors: ['夏目漱石'],
         publishedDate: '1987-09-29',
       });
-      expect(json.results[0].snippet).toContain('吾輩は猫である');
+      expect(json.results[0].snippet).toContain('<em>猫</em>');
     });
 
     it('検索語が本文の途中にある場合でも、snippet に検索語が含まれる', async () => {
@@ -106,7 +106,7 @@ describe('ApiServer', () => {
         (result) => result.id === 'mid-hit-doc'
       );
       expect(matched).toBeDefined();
-      expect(matched!.snippet).toContain('猫');
+      expect(matched!.snippet).toContain('<em>猫</em>');
     });
 
     it('クエリが空の場合は400を返す', async () => {

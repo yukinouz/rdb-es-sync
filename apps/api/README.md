@@ -140,12 +140,12 @@ npm run start
 
 ### エンドポイント一覧
 
-| メソッド | パス                   | 説明                              |
-| -------- | ---------------------- | --------------------------------- |
-| `GET`    | `/documents/search?q=` | ドキュメント検索（Elasticsearch、snippet はハイライト由来） |
-| `GET`    | `/health`              | DB・ES の接続状態                 |
-| `GET`    | `/documents/:id`       | ドキュメント取得（RDB から）      |
-| `PUT`    | `/documents/:id`       | ドキュメントの作成・更新          |
+| メソッド | パス                   | 説明                                                                |
+| -------- | ---------------------- | ------------------------------------------------------------------- |
+| `GET`    | `/documents/search?q=` | ドキュメント検索（Elasticsearch、snippet は `<em>` 付きハイライト） |
+| `GET`    | `/health`              | DB・ES の接続状態                                                   |
+| `GET`    | `/documents/:id`       | ドキュメント取得（RDB から）                                        |
+| `PUT`    | `/documents/:id`       | ドキュメントの作成・更新                                            |
 
 ### 使用例
 
@@ -162,7 +162,7 @@ curl http://localhost:3000/documents/intro-doc-001
 # ドキュメントを作成
 curl -X PUT http://localhost:3000/documents/789 \
   -H "Content-Type: application/json" \
-  -d '{"title":"吾輩は猫である","content":"吾輩わがはいは猫である。名前はまだ無い。どこで生れたかとんと見当けんとうがつかぬ。","authors":["夏目漱石"],"publishedDate":"1987-09-29"}'
+  -d '{"title":"吾輩は猫である","content":"吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当けんとうがつかぬ。","authors":["夏目漱石"],"publishedDate":"1987-09-29"}'
 ```
 
 ## テスト
