@@ -78,7 +78,35 @@ describe('ApiServer', () => {
         authors: ['夏目漱石'],
         publishedDate: '1987-09-29',
       });
-      expect(json.results[0].snippet).toContain('吾輩は猫である');
+      expect(json.results[0].snippet).toContain('<em>猫</em>');
+    });
+
+    it('検索語が本文の途中にある場合でも、snippet に検索語が含まれる', async () => {
+      const createRes = await server.request('/documents/mid-hit-doc', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: '途中一致テスト',
+          content:
+            'これは導入文です。ここまでは検索語を含みません。十分に長い本文の後半で猫という語が登場します。',
+          authors: ['demo-author'],
+          publishedDate: '2025-01-01',
+        }),
+      });
+
+      expect(createRes.status).toBe(200);
+
+      const res = await server.request('/documents/search?q=猫');
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      const matched = (json.results as Array<{ id: string; snippet: string }>).find(
+        (result) => result.id === 'mid-hit-doc'
+      );
+      expect(matched).toBeDefined();
+      expect(matched!.snippet).toContain('<em>猫</em>');
     });
 
     it('クエリが空の場合は400を返す', async () => {

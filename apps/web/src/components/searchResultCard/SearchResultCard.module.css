@@ -17,3 +17,9 @@
 .snippet {
   margin-top: 8px;
 }
+
+.highlight {
+  background: #e6f0fa;
+  font-weight: 700;
+  font-style: normal;
+}
