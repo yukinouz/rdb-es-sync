@@ -1,3 +1,5 @@
+name: rdb-es-sync
+
 services:
   postgres:
     image: postgres:15
@@ -33,4 +35,6 @@ services:
 
 volumes:
   postgres_data:
+    name: rdb-es-sync-postgres-data
   elasticsearch_data:
+    name: rdb-es-sync-elasticsearch-data
