@@ -3,6 +3,7 @@ import { DocumentSearchResult } from '../../models/types';
 import { DocumentIndexer } from '../../ports/DocumentIndexer';
 
 const SEARCH_SNIPPET_LENGTH = 80;
+const SEARCH_HIGHLIGHT_TAGS_PATTERN = /<[^>]*>/g;
 
 interface IndexedDocumentSource {
   title?: string;
@@ -15,6 +16,9 @@ const createSnippet = (content: string): string =>
   content.length <= SEARCH_SNIPPET_LENGTH
     ? content
     : `${content.slice(0, SEARCH_SNIPPET_LENGTH)}...`;
+
+const stripHighlightTags = (snippet: string): string =>
+  snippet.replace(SEARCH_HIGHLIGHT_TAGS_PATTERN, '');
 
 const isIndexNotFoundError = (error: unknown): boolean => {
   if (!error || typeof error !== 'object' || !('meta' in error)) {
@@ -58,17 +62,29 @@ export class ElasticsearchDocumentIndexer implements DocumentIndexer {
             fields: ['title', 'content'],
           },
         },
+        highlight: {
+          fields: {
+            content: {
+              number_of_fragments: 1,
+              fragment_size: SEARCH_SNIPPET_LENGTH,
+            },
+          },
+        },
       });
 
       return response.hits.hits.map((hit) => {
         const source = hit._source ?? {};
+        const highlightSnippet = hit.highlight?.content?.[0];
+        const snippet = highlightSnippet
+          ? stripHighlightTags(highlightSnippet)
+          : createSnippet(source.content ?? '');
 
         return {
           id: hit._id ?? '',
           title: source.title ?? '',
           authors: source.authors ?? [],
           publishedDate: source.publishedDate ?? '',
-          snippet: createSnippet(source.content ?? ''),
+          snippet,
         };
       });
     } catch (error) {

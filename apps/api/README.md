@@ -142,7 +142,7 @@ npm run start
 
 | メソッド | パス                   | 説明                              |
 | -------- | ---------------------- | --------------------------------- |
-| `GET`    | `/documents/search?q=` | ドキュメント検索（Elasticsearch） |
+| `GET`    | `/documents/search?q=` | ドキュメント検索（Elasticsearch、snippet はハイライト由来） |
 | `GET`    | `/health`              | DB・ES の接続状態                 |
 | `GET`    | `/documents/:id`       | ドキュメント取得（RDB から）      |
 | `PUT`    | `/documents/:id`       | ドキュメントの作成・更新          |
